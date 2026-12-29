@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: student-qr-docs
+    runtime: docker
+    plan: free
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: QR_SIGNING_KEY
+        generateValue: true
+      - key: BASE_URL
+        value: https://student-qr-docs.onrender.com
