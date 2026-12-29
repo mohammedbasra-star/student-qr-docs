@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "dev-secret-key-change-in-production"
     QR_SIGNING_KEY: str = "dev-qr-signing-key-change-in-production"
     BASE_URL: str = "http://127.0.0.1:8000"
-    INSTITUTION_NAME: str = "كلية هندسة تقنيات الحاسوب"
+    INSTITUTION_NAME: str = "الجامعة الوطنية للعلوم والتكنولوجيا - ذي قار"
     DOCUMENT_TITLE: str = "وثيقة تأييد طالب"
     MAX_BATCH_SIZE: int = 500
     GENERATED_DIR: str = str(BASE_DIR / "data" / "generated")

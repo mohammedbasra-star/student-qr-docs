@@ -10,7 +10,10 @@
 {% if user %}
 <nav class="navbar">
     <div class="nav-links">
-        <a href="/"><strong>{{ institution_name }}</strong></a>
+        <a href="/" style="display:flex; align-items:center; gap:0.5rem;">
+            <img src="/static/img/logo.jpg" alt="شعار الجامعة" style="width:36px; height:36px; border-radius:50%; object-fit:cover; background:#fff;">
+            <strong>{{ institution_name }}</strong>
+        </a>
         <a href="/">لوحة المعلومات</a>
         <a href="/students">الطلاب</a>
         <a href="/documents">الوثائق</a>
