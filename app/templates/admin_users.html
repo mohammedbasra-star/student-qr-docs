@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}إدارة المستخدمين{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>إضافة مستخدم</h2>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="post" action="/admin/users" class="grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="create">
+        <input type="text" name="username" placeholder="اسم المستخدم" required>
+        <input type="text" name="full_name" placeholder="الاسم الكامل" required>
+        <select name="role">
+            <option value="issuer">issuer (موظف إصدار)</option>
+            <option value="viewer">viewer (مشاهد)</option>
+            <option value="admin">admin (مدير)</option>
+        </select>
+        <input type="password" name="password" placeholder="كلمة المرور (8+ أحرف)" required>
+        <button type="submit" class="btn">إضافة</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>المستخدمون</h2>
+    <table>
+        <thead><tr><th>اسم المستخدم</th><th>الاسم</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.username }}</td>
+                <td>{{ u.full_name }}</td>
+                <td>{{ u.role }}</td>
+                <td>{{ 'فعال' if u.is_active else 'معطل' }}</td>
+                <td>
+                    {% if u.id != user.id %}
+                    <form method="post" action="/admin/users" class="inline-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="action" value="toggle">
+                        <input type="hidden" name="user_id" value="{{ u.id }}">
+                        <button type="submit" class="btn btn-sm btn-secondary">{{ 'تعطيل' if u.is_active else 'تفعيل' }}</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}خطأ {{ status_code }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 3rem auto;">
+    <h2>تنبيه ({{ status_code }})</h2>
+    <div class="alert alert-error">{{ detail }}</div>
+    <a href="/" class="btn">العودة للرئيسية</a>
+</div>
+{% endblock %}

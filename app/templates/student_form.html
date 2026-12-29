@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ 'تعديل طالب' if student else 'إضافة طالب' }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 650px; margin: 0 auto;">
+    <h2>{{ 'تعديل بيانات طالب' if student else 'إضافة طالب جديد' }}</h2>
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="{{ '/students/' ~ student.id ~ '/edit' if student else '/students/new' }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% if not student %}
+        <div class="form-group">
+            <label>الرقم الجامعي *</label>
+            <input type="text" name="student_number" required>
+        </div>
+        {% else %}
+        <div class="form-group">
+            <label>الرقم الجامعي</label>
+            <input type="text" value="{{ student.student_number }}" disabled>
+        </div>
+        {% endif %}
+        <div class="form-group">
+            <label>الاسم الكامل *</label>
+            <input type="text" name="full_name" value="{{ student.full_name if student else '' }}" required>
+        </div>
+        <div class="form-group">
+            <label>القسم *</label>
+            <input type="text" name="department" value="{{ student.department if student else '' }}" required>
+        </div>
+        <div class="form-group">
+            <label>المرحلة *</label>
+            <input type="text" name="stage" value="{{ student.stage if student else '' }}" required>
+        </div>
+        <div class="form-group">
+            <label>نوع الدراسة</label>
+            <input type="text" name="study_type" value="{{ student.study_type or '' if student else '' }}">
+        </div>
+        <div class="form-group">
+            <label>السنة الدراسية</label>
+            <input type="text" name="academic_year" value="{{ student.academic_year or '' if student else '2026/2027' }}">
+        </div>
+        <div class="form-group">
+            <label>الهاتف</label>
+            <input type="text" name="phone" value="{{ student.phone or '' if student else '' }}">
+        </div>
+        <div class="form-group">
+            <label>البريد الإلكتروني</label>
+            <input type="email" name="email" value="{{ student.email or '' if student else '' }}">
+        </div>
+        <div class="form-group">
+            <label>ملاحظات</label>
+            <textarea name="notes" rows="2">{{ student.notes or '' if student else '' }}</textarea>
+        </div>
+        <button type="submit" class="btn">حفظ</button>
+        <a href="/students" class="btn btn-secondary">إلغاء</a>
+    </form>
+</div>
+{% endblock %}

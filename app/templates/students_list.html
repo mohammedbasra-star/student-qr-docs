@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}الطلاب{% endblock %}
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <h2>الطلاب ({{ total }})</h2>
+        {% if user.role in ('admin', 'issuer') %}
+        <div>
+            <a href="/students/new" class="btn">إضافة طالب</a>
+            <a href="/students/import" class="btn btn-success">استيراد Excel/CSV</a>
+            <a href="/students/import/template" class="btn btn-secondary">تنزيل قالب Excel</a>
+        </div>
+        {% endif %}
+    </div>
+    <form method="get" action="/students" class="grid" style="margin-top:1rem;">
+        <input type="text" name="q" value="{{ q }}" placeholder="بحث بالاسم أو الرقم الجامعي">
+        <select name="department">
+            <option value="">كل الأقسام</option>
+            {% for d in departments %}
+            <option value="{{ d }}" {% if d == department %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+        </select>
+        <select name="stage">
+            <option value="">كل المراحل</option>
+            {% for s in stages %}
+            <option value="{{ s }}" {% if s == stage %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">بحث وتصفية</button>
+    </form>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>الرقم الجامعي</th>
+                <th>الاسم الكامل</th>
+                <th>القسم</th>
+                <th>المرحلة</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in students %}
+            <tr>
+                <td><span class="ltr">{{ s.student_number }}</span></td>
+                <td>{{ s.full_name }}</td>
+                <td>{{ s.department }}</td>
+                <td>{{ s.stage }}</td>
+                <td>{{ 'فعال' if s.is_active else 'معطل' }}</td>
+                <td>
+                    {% if user.role in ('admin', 'issuer') %}
+                    <a href="/students/{{ s.id }}/edit" class="btn btn-sm">تعديل</a>
+                    <a href="/documents/issue?student_id={{ s.id }}" class="btn btn-sm btn-success">إصدار</a>
+                    <form method="post" action="/students/{{ s.id }}/toggle" class="inline-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-sm btn-secondary">{{ 'تعطيل' if s.is_active else 'تفعيل' }}</button>
+                    </form>
+                    {% else %}—{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div style="margin-top:1rem;">
+        صفحة {{ page }} من {{ total_pages }}
+        {% if page > 1 %}
+        <a href="/students?page={{ page - 1 }}&q={{ q }}&department={{ department }}&stage={{ stage }}" class="btn btn-sm">السابق</a>
+        {% endif %}
+        {% if page < total_pages %}
+        <a href="/students?page={{ page + 1 }}&q={{ q }}&department={{ department }}&stage={{ stage }}" class="btn btn-sm">التالي</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

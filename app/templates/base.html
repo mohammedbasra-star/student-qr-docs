@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}نظام وثائق الطلاب QR{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+{% if user %}
+<nav class="navbar">
+    <div class="nav-links">
+        <a href="/"><strong>{{ institution_name }}</strong></a>
+        <a href="/">لوحة المعلومات</a>
+        <a href="/students">الطلاب</a>
+        <a href="/documents">الوثائق</a>
+        {% if user.role in ('admin', 'issuer') %}
+        <a href="/documents/issue">إصدار مفرد</a>
+        <a href="/documents/batch">إصدار دفعة</a>
+        {% endif %}
+        {% if user.role == 'admin' %}
+        <a href="/admin/document-types">القوالب</a>
+        <a href="/admin/users">المستخدمون</a>
+        <a href="/admin/audit">سجل العمليات</a>
+        <a href="/admin/settings">الإعدادات</a>
+        {% endif %}
+    </div>
+    <div class="nav-links">
+        <span>{{ user.full_name }} ({{ user.role }})</span>
+        <form method="post" action="/logout" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-secondary btn-sm">خروج</button>
+        </form>
+    </div>
+</nav>
+{% endif %}
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+</body>
+</html>

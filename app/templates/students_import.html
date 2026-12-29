@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}استيراد الطلاب{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>استيراد الطلاب من Excel أو CSV</h2>
+    <p>يرجى استخدام <a href="/students/import/template">قالب Excel المعتمد</a> لضمان تطابق الأعمدة.</p>
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="/students/import" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="preview">
+        <div class="form-group">
+            <label>اختر ملف (.xlsx أو .csv)</label>
+            <input type="file" name="file" accept=".xlsx,.csv" required>
+        </div>
+        <button type="submit" class="btn">رفع ومعاينة</button>
+    </form>
+</div>
+
+{% if preview %}
+<div class="card">
+    <h3>نتيجة المعاينة: {{ filename }}</h3>
+    {% if preview.fatal_error %}
+    <div class="alert alert-error">{{ preview.fatal_error }}</div>
+    {% else %}
+        {% for w in preview.warnings %}
+        <div class="alert alert-warning">{{ w }}</div>
+        {% endfor %}
+        <p>إجمالي الصفوف: <strong>{{ preview.total_rows }}</strong> | صالحة: <strong>{{ preview.valid_count }}</strong> | أخطاء: <strong>{{ preview.error_count }}</strong> | مكررة في القاعدة: <strong>{{ preview.duplicate_in_db_count }}</strong></p>
+
+        {% if preview.errors %}
+        <div class="alert alert-error">
+            <strong>الأخطاء المكتشفة:</strong>
+            <ul>
+                {% for err in preview.errors[:20] %}
+                <li>صف {{ err.row_number }} ({{ err.student_number }}): {{ err.reason }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <h4>معاينة أول 20 صفاً</h4>
+        <table>
+            <thead>
+                <tr><th>صف</th><th>الرقم الجامعي</th><th>الاسم</th><th>القسم</th><th>المرحلة</th><th>الحالة</th></tr>
+            </thead>
+            <tbody>
+                {% for r in preview.preview_rows %}
+                <tr>
+                    <td>{{ r.row_number }}</td>
+                    <td><span class="ltr">{{ r.student_number }}</span></td>
+                    <td>{{ r.full_name }}</td>
+                    <td>{{ r.department }}</td>
+                    <td>{{ r.stage }}</td>
+                    <td>{{ r.error if r.error else ('موجود مسبقاً' if r.exists_in_db else 'جديد') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <form method="post" action="/students/import" style="margin-top:1rem;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="action" value="commit">
+            <input type="hidden" name="token" value="{{ token }}">
+            <input type="hidden" name="filename_hidden" value="{{ filename }}">
+            <div class="form-group">
+                <label>سلوك التكرار مع الطلاب الموجودين:</label>
+                <select name="mode">
+                    <option value="skip">تخطي الموجود (الافتراضي)</option>
+                    <option value="update">تحديث الموجود</option>
+                    <option value="stop">إيقاف الاستيراد عند وجود تكرار</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success">تأكيد وحفظ الصفوف الصحيحة</button>
+        </form>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if report %}
+<div class="card">
+    <h3>تقرير الاستيراد النهائي</h3>
+    {% if report.fatal_error %}
+    <div class="alert alert-error">{{ report.fatal_error }}</div>
+    {% else %}
+    <div class="alert alert-success">
+        أُضيف: <strong>{{ report.added }}</strong> |
+        حُدّث: <strong>{{ report.updated }}</strong> |
+        تُخطي: <strong>{{ report.skipped }}</strong> |
+        فشل: <strong>{{ report.failed }}</strong>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

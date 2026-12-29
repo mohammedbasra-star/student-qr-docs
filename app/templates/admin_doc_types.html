@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}أنواع الوثائق والقوالب{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>أنواع الوثائق والقوالب</h2>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <p>العناصر النائبة المتاحة: <code>{full_name} {student_number} {department} {stage} {study_type} {academic_year} {document_number} {issue_date}</code></p>
+    {% for dt in doc_types %}
+    <form method="post" action="/admin/document-types" class="card" style="background:#f8fafc;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="doc_type_id" value="{{ dt.id }}">
+        <div class="form-group">
+            <label>الرمز: <span class="ltr">{{ dt.code }}</span></label>
+        </div>
+        <div class="form-group">
+            <label>عنوان الوثيقة</label>
+            <input type="text" name="title_ar" value="{{ dt.title_ar }}" required>
+        </div>
+        <div class="form-group">
+            <label>نص القالب</label>
+            <textarea name="body_template" rows="4" required>{{ dt.body_template }}</textarea>
+        </div>
+        <button type="submit" class="btn">حفظ التعديلات</button>
+    </form>
+    {% endfor %}
+</div>
+{% endblock %}

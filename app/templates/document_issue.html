@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}إصدار وثيقة مفردة{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 650px; margin: 0 auto;">
+    <h2>إصدار وثيقة مفردة</h2>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    {% if issued_doc %}
+    <div class="alert alert-success">
+        تم إصدار الوثيقة بنجاح: <strong class="ltr">{{ issued_doc.document_number }}</strong><br>
+        <a href="/documents/{{ issued_doc.id }}/download" class="btn btn-sm" style="margin-top:0.5rem;">تنزيل PDF</a>
+        <a href="{{ verify_url }}" target="_blank" class="btn btn-sm btn-secondary" style="margin-top:0.5rem;">فتح رابط التحقق</a>
+    </div>
+    {% endif %}
+    <form method="post" action="/documents/issue">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="form-group">
+            <label>الطالب *</label>
+            <select name="student_id" required>
+                {% for s in students %}
+                <option value="{{ s.id }}" {% if s.id == selected_student_id %}selected{% endif %}>{{ s.full_name }} ({{ s.student_number }}) - {{ s.department }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>نوع الوثيقة *</label>
+            <select name="document_type_id" required>
+                {% for dt in doc_types %}
+                <option value="{{ dt.id }}">{{ dt.title_ar }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>المادة (اختياري لنتيجة الامتحان)</label>
+            <input type="text" name="extra_subject" placeholder="مثال: شبكات الحاسوب">
+        </div>
+        <div class="form-group">
+            <label>الدرجة (اختياري لنتيجة الامتحان)</label>
+            <input type="text" name="extra_grade" placeholder="مثال: 85">
+        </div>
+        <button type="submit" class="btn">إصدار الوثيقة</button>
+    </form>
+</div>
+{% endblock %}

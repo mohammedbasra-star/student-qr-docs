@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>{{ document_title }} - {{ document_number }}</title>
+<style>
+@font-face {
+    font-family: 'Amiri';
+    src: url('{{ font_regular_uri }}') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Amiri';
+    src: url('{{ font_bold_uri }}') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+}
+@page {
+    size: A4 portrait;
+    margin: 20mm;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    font-family: 'Amiri', serif;
+    direction: rtl;
+    text-align: right;
+    color: #1a202c;
+    font-size: 13pt;
+    line-height: 1.75;
+    margin: 0;
+    padding: 0;
+}
+.header {
+    border-bottom: 2px solid #1e3a5f;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+.header-right h1 {
+    margin: 0 0 4px 0;
+    font-size: 16pt;
+    color: #1e3a5f;
+}
+.header-right p {
+    margin: 0;
+    font-size: 11pt;
+    color: #4a5568;
+}
+.header-left {
+    text-align: left;
+    font-size: 10.5pt;
+    color: #2d3748;
+}
+.doc-title {
+    text-align: center;
+    font-size: 18pt;
+    font-weight: bold;
+    color: #1e3a5f;
+    margin: 14px 0 18px 0;
+    padding: 6px 12px;
+    background-color: #f0f4f8;
+    border-radius: 4px;
+}
+.body-text {
+    margin: 14px 0 20px 0;
+    font-size: 13pt;
+    white-space: pre-line;
+}
+.details-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 22px;
+    font-size: 11.5pt;
+}
+.details-table th,
+.details-table td {
+    border: 1px solid #cbd5e0;
+    padding: 7px 10px;
+    text-align: right;
+}
+.details-table th {
+    background-color: #edf2f7;
+    color: #1e3a5f;
+    width: 28%;
+    font-weight: bold;
+}
+.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+}
+.qr-section {
+    margin-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+.qr-box {
+    text-align: center;
+    border: 1px solid #cbd5e0;
+    padding: 8px;
+    border-radius: 4px;
+    width: 42mm;
+}
+.qr-box img {
+    width: 32mm;
+    height: 32mm;
+    display: block;
+    margin: 0 auto 4px auto;
+}
+.qr-caption {
+    font-size: 8.5pt;
+    color: #2d3748;
+    margin: 2px 0;
+}
+.qr-docnum {
+    font-size: 8.5pt;
+    font-weight: bold;
+    color: #1e3a5f;
+    direction: ltr;
+}
+.stamp-area {
+    text-align: center;
+    font-size: 11pt;
+    color: #2d3748;
+    padding-bottom: 10px;
+}
+.footer {
+    margin-top: 24px;
+    border-top: 1px solid #cbd5e0;
+    padding-top: 8px;
+    font-size: 9pt;
+    color: #718096;
+    text-align: center;
+}
+</style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-right">
+            <h1>{{ institution_name }}</h1>
+            <p>نظام الوثائق الإلكترونية الموثقة</p>
+        </div>
+        <div class="header-left">
+            <div>رقم الوثيقة: <span class="ltr">{{ document_number }}</span></div>
+            <div>تاريخ الإصدار: <span class="ltr">{{ issue_date }}</span></div>
+        </div>
+    </div>
+
+    <div class="doc-title">{{ document_title }}</div>
+
+    <div class="body-text">{{ rendered_body | safe }}</div>
+
+    <table class="details-table">
+        <tr>
+            <th>الاسم الكامل</th>
+            <td>{{ student.full_name }}</td>
+        </tr>
+        <tr>
+            <th>الرقم الجامعي</th>
+            <td><span class="ltr">{{ student.student_number }}</span></td>
+        </tr>
+        <tr>
+            <th>القسم</th>
+            <td>{{ student.department }}</td>
+        </tr>
+        <tr>
+            <th>المرحلة</th>
+            <td>{{ student.stage }}</td>
+        </tr>
+        <tr>
+            <th>نوع الدراسة</th>
+            <td>{{ student.study_type }}</td>
+        </tr>
+        <tr>
+            <th>السنة الدراسية</th>
+            <td><span class="ltr">{{ student.academic_year }}</span></td>
+        </tr>
+        {% for row in extra_rows %}
+        <tr>
+            <th>{{ row.label }}</th>
+            <td>{{ row.value }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div class="qr-section">
+        <div class="qr-box">
+            <img src="data:image/png;base64,{{ qr_b64 }}" alt="QR Code">
+            <div class="qr-caption">امسح الرمز للتحقق من صحة الوثيقة</div>
+            <div class="qr-docnum">{{ document_number }}</div>
+        </div>
+        <div class="stamp-area">
+            <div>صادرة إلكترونياً عن</div>
+            <div><strong>{{ institution_name }}</strong></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        التحقق الإلكتروني عبر مسح رمز QR هو المرجع المعتمد عند اختلاف النسخ.
+    </div>
+</body>
+</html>

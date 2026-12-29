@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}التحقق من الوثيقة{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 560px; margin: 2rem auto;">
+    {% if state == 'valid' %}
+    <div class="alert alert-success">
+        <strong style="font-size: 1.2rem;">&#10004; وثيقة صحيحة وسارية</strong>
+    </div>
+    <table>
+        <tr><th>اسم الطالب</th><td>{{ snapshot.full_name }}</td></tr>
+        <tr><th>الرقم الجامعي</th><td><span class="ltr">{{ snapshot.student_number }}</span></td></tr>
+        <tr><th>القسم</th><td>{{ snapshot.department }}</td></tr>
+        <tr><th>نوع الوثيقة</th><td>{{ doc_type_title }}</td></tr>
+        <tr><th>رقم الوثيقة</th><td><span class="ltr">{{ doc.document_number }}</span></td></tr>
+        <tr><th>تاريخ الإصدار</th><td><span class="ltr">{{ doc.issued_at.strftime('%Y-%m-%d') }}</span></td></tr>
+    </table>
+    {% elif state == 'revoked' %}
+    <div class="alert alert-error">
+        <strong style="font-size: 1.2rem;">&#10008; وثيقة ملغاة</strong>
+        <p>تاريخ الإلغاء: <span class="ltr">{{ doc.revoked_at.strftime('%Y-%m-%d') if doc.revoked_at else '—' }}</span></p>
+    </div>
+    {% elif state == 'superseded' %}
+    <div class="alert alert-warning">
+        <strong style="font-size: 1.2rem;">&#9888; صدرت نسخة أحدث من هذه الوثيقة</strong>
+        <p>هذه النسخة لم تعد معتمدة بعد صدور نسخة بديلة عنها.</p>
+    </div>
+    {% elif state == 'rate_limited' %}
+    <div class="alert alert-warning">
+        <strong>تم تجاوز حد طلبات التحقق المسموح. يرجى الانتظار دقيقة والمحاولة مجدداً.</strong>
+    </div>
+    {% else %}
+    <div class="alert alert-error">
+        <strong style="font-size: 1.2rem;">لا يمكن التحقق من هذه الوثيقة</strong>
+        <p>الرابط غير صالح أو التوقيع غير صحيح.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

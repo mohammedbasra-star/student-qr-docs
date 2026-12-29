@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}إصدار دفعة وثائق{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>إصدار دفعة وثائق وتنزيل ZIP</h2>
+    {% if batch_result %}
+    <div class="alert alert-success">
+        اكتملت الدفعة #{{ batch_result.id }} ({{ batch_result.status }}) —
+        نجح: <strong>{{ batch_result.success_count }}</strong> |
+        فشل/تخطي: <strong>{{ batch_result.failed_count }}</strong>
+        {% if batch_result.zip_path %}
+        <div style="margin-top:0.5rem;">
+            <a href="/batches/{{ batch_result.id }}/download" class="btn btn-sm">تنزيل ملف ZIP</a>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if preview_count is not none %}
+    <div class="alert alert-warning">
+        عدد الطلاب المطابقين: <strong>{{ preview_count }}</strong> |
+        لديهم وثيقة سارية مسبقاً من نفس النوع: <strong>{{ existing_count }}</strong>
+        <form method="post" action="/documents/batch" style="margin-top:0.75rem;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="action" value="execute">
+            <input type="hidden" name="document_type_id" value="{{ form_state.document_type_id }}">
+            <input type="hidden" name="selection_mode" value="{{ form_state.selection_mode }}">
+            <input type="hidden" name="department" value="{{ form_state.department }}">
+            <input type="hidden" name="stage" value="{{ form_state.stage }}">
+            <input type="hidden" name="student_numbers" value="{{ form_state.student_numbers }}">
+            <input type="hidden" name="skip_existing" value="{{ form_state.skip_existing }}">
+            <button type="submit" class="btn btn-success">تأكيد وتنفيذ التوليد الجماعي</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <form method="post" action="/documents/batch">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="preview">
+        <div class="form-group">
+            <label>نوع الوثيقة</label>
+            <select name="document_type_id" required>
+                {% for dt in doc_types %}
+                <option value="{{ dt.id }}">{{ dt.title_ar }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>تحديد الطلاب</label>
+            <select name="selection_mode">
+                <option value="all">جميع الطلاب الفعالين</option>
+                <option value="filter">تصفية بالقسم والمرحلة</option>
+                <option value="numbers">أرقام جامعية محددة (مفصولة بسطر أو فاصلة)</option>
+            </select>
+        </div>
+        <div class="grid">
+            <div class="form-group">
+                <label>القسم (عند التصفية)</label>
+                <select name="department">
+                    <option value="">الكل</option>
+                    {% for d in departments %}<option value="{{ d }}">{{ d }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>المرحلة (عند التصفية)</label>
+                <select name="stage">
+                    <option value="">الكل</option>
+                    {% for s in stages %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>أرقام جامعية (عند اختيار أرقام محددة)</label>
+            <textarea name="student_numbers" rows="3" placeholder="0202301145&#10;202400210"></textarea>
+        </div>
+        <div class="form-group">
+            <label>الوثائق السارية السابقة</label>
+            <select name="skip_existing">
+                <option value="1">تخطي من لديه وثيقة سارية من نفس النوع (الافتراضي)</option>
+                <option value="0">إصدار جديد رغم وجود سابقة</option>
+            </select>
+        </div>
+        <button type="submit" class="btn">معاينة الدفعة</button>
+    </form>
+</div>
+{% endblock %}

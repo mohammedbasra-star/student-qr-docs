@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}الوثائق الصادرة{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>الوثائق الصادرة ({{ total }})</h2>
+    <form method="get" action="/documents" class="grid">
+        <input type="text" name="q" value="{{ q }}" placeholder="بحث برقم الوثيقة أو الرقم الجامعي أو الاسم">
+        <select name="doc_status">
+            <option value="">كل الحالات</option>
+            <option value="valid" {% if doc_status == 'valid' %}selected{% endif %}>سارية</option>
+            <option value="revoked" {% if doc_status == 'revoked' %}selected{% endif %}>ملغاة</option>
+            <option value="superseded" {% if doc_status == 'superseded' %}selected{% endif %}>مستبدلة</option>
+        </select>
+        <select name="doc_type_id">
+            <option value="">كل الأنواع</option>
+            {% for dt in doc_types %}
+            <option value="{{ dt.id }}" {% if doc_type_id == (dt.id | string) %}selected{% endif %}>{{ dt.title_ar }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">بحث</button>
+    </form>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>رقم الوثيقة</th>
+                <th>الطالب</th>
+                <th>النوع</th>
+                <th>الحالة</th>
+                <th>تاريخ الإصدار</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in docs %}
+            {% set d = item.doc %}
+            <tr>
+                <td><span class="ltr">{{ d.document_number }}</span></td>
+                <td>{{ item.snapshot.full_name }} (<span class="ltr">{{ item.snapshot.student_number }}</span>)</td>
+                <td>{{ d.document_type.title_ar if d.document_type else '—' }}</td>
+                <td>
+                    {% if d.status == 'valid' %}<span class="badge badge-valid">سارية</span>
+                    {% elif d.status == 'revoked' %}<span class="badge badge-revoked">ملغاة</span>
+                    {% else %}<span class="badge badge-superseded">مستبدلة</span>{% endif %}
+                </td>
+                <td><span class="ltr">{{ d.issued_at.strftime('%Y-%m-%d %H:%M') }}</span></td>
+                <td>
+                    <a href="/documents/{{ d.id }}/download" class="btn btn-sm">PDF</a>
+                    <a href="{{ item.verify_url }}" target="_blank" class="btn btn-sm btn-secondary">رابط التحقق</a>
+                    {% if user.role in ('admin', 'issuer') and d.status == 'valid' %}
+                    <form method="post" action="/documents/{{ d.id }}/revoke" class="inline-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="reason" value="إلغاء من لوحة الوثائق">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('هل أنت متأكد من إلغاء هذه الوثيقة؟')">إلغاء</button>
+                    </form>
+                    <form method="post" action="/documents/{{ d.id }}/reissue" class="inline-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-sm btn-success">إعادة إصدار</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div style="margin-top:1rem;">
+        صفحة {{ page }} من {{ total_pages }}
+        {% if page > 1 %}
+        <a href="/documents?page={{ page - 1 }}&q={{ q }}&doc_status={{ doc_status }}&doc_type_id={{ doc_type_id }}" class="btn btn-sm">السابق</a>
+        {% endif %}
+        {% if page < total_pages %}
+        <a href="/documents?page={{ page + 1 }}&q={{ q }}&doc_status={{ doc_status }}&doc_type_id={{ doc_type_id }}" class="btn btn-sm">التالي</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

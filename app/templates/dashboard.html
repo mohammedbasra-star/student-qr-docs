@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}لوحة المعلومات{% endblock %}
+{% block content %}
+<h2>لوحة المعلومات</h2>
+<div class="grid">
+    <div class="stat-box">
+        <div>الطلاب الفعالون</div>
+        <div class="stat-num">{{ total_students }}</div>
+    </div>
+    <div class="stat-box">
+        <div>الوثائق السارية</div>
+        <div class="stat-num">{{ valid_docs }}</div>
+    </div>
+    <div class="stat-box">
+        <div>الوثائق الملغاة</div>
+        <div class="stat-num">{{ revoked_docs }}</div>
+    </div>
+</div>
+
+{% if user.role in ('admin', 'issuer') %}
+<div class="card" style="margin-top: 1.25rem;">
+    <h3>إجراءات سريعة</h3>
+    <a href="/students/import" class="btn">استيراد طلاب من Excel/CSV</a>
+    <a href="/documents/issue" class="btn">إصدار وثيقة مفردة</a>
+    <a href="/documents/batch" class="btn">إصدار دفعة</a>
+</div>
+{% endif %}
+
+<div class="card">
+    <h3>آخر الدفعات</h3>
+    {% if recent_batches %}
+    <table>
+        <thead>
+            <tr>
+                <th>رقم الدفعة</th>
+                <th>المطلوب</th>
+                <th>الناجح</th>
+                <th>الفاشل</th>
+                <th>الحالة</th>
+                <th>التنزيل</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in recent_batches %}
+            <tr>
+                <td>#{{ b.id }}</td>
+                <td>{{ b.total_count }}</td>
+                <td>{{ b.success_count }}</td>
+                <td>{{ b.failed_count }}</td>
+                <td>{{ b.status }}</td>
+                <td>
+                    {% if b.zip_path and user.role in ('admin', 'issuer') %}
+                    <a href="/batches/{{ b.id }}/download" class="btn btn-sm">تنزيل ZIP</a>
+                    {% else %}—{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>لا توجد دفعات بعد.</p>
+    {% endif %}
+</div>
+{% endblock %}
